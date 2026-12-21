@@ -1,1 +1,4 @@
-<Solution />
+<Solution>
+  <Project Path="BankAtm/BankAtm.csproj" />
+  <Project Path="SmartLoanManagement/SmartLoanManagement.csproj" />
+</Solution>
