@@ -3,7 +3,6 @@ int correctPin = 1234;
 int attempts = 3;
 bool isUserEnterCorrectPassword = false;
 
-
 Console.WriteLine("Welcome to the ATM. Please enter your PIN:");
 
 while (attempts != 0)
@@ -19,7 +18,7 @@ while (attempts != 0)
     else
     {
         attempts--;
-        Console.WriteLine($"Remaining Number of Attempts is: {attempts}");
+        Console.WriteLine($"Attempts left: {attempts}");
     }
 }
 
@@ -32,34 +31,37 @@ else
 {
     decimal minWithDrawal = 100;
     decimal MaxWithDrawal = 5000;
-    decimal dayLimitWithDrawal = 10000;
+    decimal dayLimitWithDrawal = 6000;
     decimal dailyWithdrawn = 0;
-    string status = "unchanged";
-    int atmBalance = 7000;
+
+    int maxDeposit = 1000;
+    decimal totalDeposit = 0;
+
     int notes200 = 20;
     int notes100 = 30;
-    decimal totalDeposit = 0;
+    int atmBalance = (notes200 * 200) + (notes100 * 100);
+
     decimal currentBalance = 15000m;
     decimal openingBalance = 15000m;
-   
+
     while (true)
     {
-        Console.WriteLine("_____ ATM Menu _____\n");
+        Console.WriteLine("\n_____ ATM Menu _____");
         Console.WriteLine("1- Balance");
         Console.WriteLine("2- Withdraw Cash");
         Console.WriteLine("3- Deposit Cash");
         Console.WriteLine("4- Exit");
 
-        Console.WriteLine("Choose a number from the menu:");
-        string intputNumber = Console.ReadLine();
+        Console.Write("Choose a number from the menu: ");
 
+        string intputNumber = Console.ReadLine();
         bool validNumber = int.TryParse(intputNumber, out int ChoosedNumber);
 
         if (validNumber)
         {
             if (ChoosedNumber == 1)
             {
-                Console.WriteLine($"Your Balance is: {openingBalance}");
+                Console.WriteLine($"Your Balance is: {openingBalance} EGP");
             }
             else if (ChoosedNumber == 2)
             {
@@ -88,13 +90,13 @@ else
                 {
                     Console.WriteLine("Insufficient balance.");
                 }
-                else if (userInput > dayLimitWithDrawal - dailyWithdrawn)
-                {
-                    Console.WriteLine("Daily withdrawal limit exceeded.");
-                }
                 else if (userInput > atmBalance)
                 {
                     Console.WriteLine("Insufficient funds in the ATM.");
+                }
+                else if (userInput > dayLimitWithDrawal - dailyWithdrawn)
+                {
+                    Console.WriteLine("Daily withdrawal limit exceeded.");
                 }
                 else
                 {
@@ -113,7 +115,6 @@ else
                     }
                     else
                     {
-                        status = "decreased";
                         openingBalance -= userInput;
                         dailyWithdrawn += userInput;
 
@@ -123,14 +124,13 @@ else
                         atmBalance = (notes200 * 200) + (notes100 * 100);
 
                         Console.WriteLine($"Take: {calcnotes200} * 200 EGP, {calcnotes100} * 100 EGP");
-                        Console.WriteLine($"Remaining Balance: {openingBalance}");
+                        Console.WriteLine($"Remaining Balance: {openingBalance} EGP");
                     }
                 }
             }
             else if (ChoosedNumber == 3)
             {
-                
-                int maxDeposit = 20000;
+                decimal depositAmount = 0;
 
                 Console.Write("How many banknotes do you want to deposit? ");
 
@@ -152,13 +152,13 @@ else
                         }
                         else if (money == 100 || money == 200)
                         {
-                            if (totalDeposit + money > maxDeposit)
+                            if (depositAmount + money > maxDeposit)
                             {
-                                Console.WriteLine("Deposit limit exceeded. This banknote was rejected.");
+                                Console.WriteLine("Deposit limit exceeded. ATM stopped accepting banknotes.");
                                 break;
                             }
 
-                            totalDeposit += money;
+                            depositAmount += money;
 
                             if (money == 100)
                             {
@@ -175,20 +175,20 @@ else
                         }
                     }
 
-                    if (totalDeposit == 0)
+                    if (depositAmount == 0)
                     {
                         Console.WriteLine("No deposit was made.");
                     }
                     else
                     {
+                        totalDeposit += depositAmount;
+                        openingBalance += depositAmount;
 
-                        status = "increased";
-                        openingBalance += totalDeposit;
                         atmBalance = (notes200 * 200) + (notes100 * 100);
 
                         Console.WriteLine("Deposit Successful!");
-                        Console.WriteLine($"Accepted Total: {totalDeposit}");
-                        Console.WriteLine($"New Balance: {openingBalance}");
+                        Console.WriteLine($"Accepted Total: {depositAmount} EGP");
+                        Console.WriteLine($"New Balance: {openingBalance} EGP");
                     }
                 }
                 else
@@ -198,9 +198,27 @@ else
             }
             else if (ChoosedNumber == 4)
             {
-               
+                Console.WriteLine("\n===== SESSION SUMMARY =====");
 
+                Console.WriteLine($"Opening Balance: {currentBalance} EGP");
+                Console.WriteLine($"Total Withdrawn: {dailyWithdrawn} EGP");
+                Console.WriteLine($"Total Deposited: {totalDeposit} EGP");
+                Console.WriteLine($"Current Balance: {openingBalance} EGP");
 
+                if (openingBalance > currentBalance)
+                {
+                    Console.WriteLine("Current Status: Increased");
+                }
+                else if (openingBalance < currentBalance)
+                {
+                    Console.WriteLine("Current Status: Decreased");
+                }
+                else
+                {
+                    Console.WriteLine("Current Status: Unchanged");
+                }
+
+                Console.WriteLine("Thanks for using ATM.");
                 break;
             }
             else
